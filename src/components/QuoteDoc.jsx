@@ -17,7 +17,7 @@ export default function QuoteDoc({ quote, onClose, onAccept }) {
       <div className="doc-scroll">
         <article className="doc">
           <header className="doc-head">
-            <img className="doc-logo" src="/atmoores-logo.jpg" alt="AT Moores Electrical Contractors" />
+            <img className="doc-logo" src={`${import.meta.env.BASE_URL}atmoores-logo.jpg`} alt="AT Moores Electrical Contractors" />
             <div className="doc-keyline" />
             <div className="doc-firm">
               <span>NICEIC Approved Contractor · Part P Registered</span>
