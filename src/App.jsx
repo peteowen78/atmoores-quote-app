@@ -5,11 +5,13 @@ import Pipeline from './components/Pipeline.jsx'
 import Builder from './components/Builder.jsx'
 import JobReport from './components/JobReport.jsx'
 import QuoteDoc from './components/QuoteDoc.jsx'
+import Safety from './components/Safety.jsx'
 
 const TABS = [
   { key: 'pipeline', label: 'Quotes' },
   { key: 'builder', label: 'New Quote' },
-  { key: 'report', label: 'Job Report' },
+  { key: 'report', label: 'Report' },
+  { key: 'safety', label: 'Safety' },
 ]
 
 const TabIcon = ({ tab }) => {
@@ -31,10 +33,17 @@ const TabIcon = ({ tab }) => {
         <line x1="8" y1="12" x2="16" y2="12" />
       </svg>
     )
+  if (tab === 'report')
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round">
+        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+        <circle cx="12" cy="13" r="3.2" />
+      </svg>
+    )
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round">
-      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-      <circle cx="12" cy="13" r="3.2" />
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" />
+      <path d="M9 12l2 2 4-4" />
     </svg>
   )
 }
@@ -97,6 +106,7 @@ export default function App() {
         )}
         {tab === 'builder' && <Builder onSave={addQuote} nextNumber={1045 + quotes.length - 4} />}
         {tab === 'report' && <JobReport quotes={quotes} onSaved={(msg) => setToast(msg)} />}
+        {tab === 'safety' && <Safety quotes={quotes} onToast={setToast} />}
       </main>
 
       <nav className="tab-bar">
