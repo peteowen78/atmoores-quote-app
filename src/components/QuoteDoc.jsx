@@ -1,7 +1,18 @@
-import { quoteTotals, gbp } from '../data.js'
+import { gbp } from '../data.js'
+
+const round2 = (n) => Math.round(n * 100) / 100
 
 export default function QuoteDoc({ quote, onClose, onAccept }) {
-  const { raw, adjust, adjAmount, net, vat, gross } = quoteTotals(quote)
+  // Any discount/uplift is baked into the unit prices shown to the customer —
+  // the adjustment itself is internal and never appears on the document.
+  const factor = 1 + (quote.adjust || 0) / 100
+  const docLines = quote.items.map((l) => {
+    const unit = round2(l.price * factor)
+    return { ...l, unit, total: round2(unit * l.qty) }
+  })
+  const net = docLines.reduce((s, l) => s + l.total, 0)
+  const vat = round2(net * 0.2)
+  const gross = net + vat
   const accepted = quote.status === 'Accepted'
   const validUntil = new Date(new Date(quote.date).getTime() + 30 * 86400000)
 
@@ -50,28 +61,20 @@ export default function QuoteDoc({ quote, onClose, onAccept }) {
               </tr>
             </thead>
             <tbody>
-              {quote.items.map((l, i) => (
+              {docLines.map((l, i) => (
                 <tr key={i}>
                   <td>{l.name}</td>
                   <td className="num">{l.qty}</td>
-                  <td className="num">{gbp(l.price)}</td>
-                  <td className="num">{gbp(l.price * l.qty)}</td>
+                  <td className="num">{gbp(l.unit)}</td>
+                  <td className="num">{gbp(l.total)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
                 <td colSpan="3">Subtotal (ex VAT)</td>
-                <td className="num">{gbp(raw)}</td>
+                <td className="num">{gbp(net)}</td>
               </tr>
-              {adjust !== 0 && (
-                <tr className={adjust < 0 ? 'doc-discount' : ''}>
-                  <td colSpan="3">
-                    {adjust < 0 ? `Discount (${-adjust}%)` : `Price adjustment (+${adjust}%)`}
-                  </td>
-                  <td className="num">{gbp(adjAmount)}</td>
-                </tr>
-              )}
               <tr>
                 <td colSpan="3">VAT @ 20%</td>
                 <td className="num">{gbp(vat)}</td>
