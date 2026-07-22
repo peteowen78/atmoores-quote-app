@@ -831,7 +831,6 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .doc-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .doc-table .num { text-align: right; white-space: nowrap; }
 .doc-table tfoot td { border-bottom: 0; padding: 5px 4px; color: var(--muted); }
-.doc-table .doc-discount td { color: var(--green-dark); font-weight: 600; }
 .doc-table tfoot tr:first-child td { padding-top: 12px; }
 .doc-table .doc-grand td {
   font-family: var(--display);
