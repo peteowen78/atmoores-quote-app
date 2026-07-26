@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { gbp } from '../data.js'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
 export default function QuoteDoc({ quote, onClose, onAccept }) {
+  // Customers normally get a scope of works and one total — per-item prices
+  // are shown only if the electrician switches them on.
+  const [itemised, setItemised] = useState(false)
   // Any discount/uplift is baked into the unit prices shown to the customer —
   // the adjustment itself is internal and never appears on the document.
   const factor = 1 + (quote.adjust || 0) / 100
@@ -22,7 +26,9 @@ export default function QuoteDoc({ quote, onClose, onAccept }) {
         <button className="doc-back" onClick={onClose}>
           ‹ Back to quotes
         </button>
-        <span className="doc-toolbar-hint">Customer view</span>
+        <button className="doc-toggle" onClick={() => setItemised((i) => !i)}>
+          {itemised ? 'Hide item prices' : 'Show item prices'}
+        </button>
       </div>
 
       <div className="doc-scroll">
@@ -54,10 +60,10 @@ export default function QuoteDoc({ quote, onClose, onAccept }) {
           <table className="doc-table">
             <thead>
               <tr>
-                <th>Description</th>
+                <th>{itemised ? 'Description' : 'Scope of works'}</th>
                 <th className="num">Qty</th>
-                <th className="num">Unit</th>
-                <th className="num">Total</th>
+                {itemised && <th className="num">Unit</th>}
+                {itemised && <th className="num">Total</th>}
               </tr>
             </thead>
             <tbody>
@@ -65,22 +71,22 @@ export default function QuoteDoc({ quote, onClose, onAccept }) {
                 <tr key={i}>
                   <td>{l.name}</td>
                   <td className="num">{l.qty}</td>
-                  <td className="num">{gbp(l.unit)}</td>
-                  <td className="num">{gbp(l.total)}</td>
+                  {itemised && <td className="num">{gbp(l.unit)}</td>}
+                  {itemised && <td className="num">{gbp(l.total)}</td>}
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan="3">Subtotal (ex VAT)</td>
+                <td colSpan={itemised ? 3 : 1}>Subtotal (ex VAT)</td>
                 <td className="num">{gbp(net)}</td>
               </tr>
               <tr>
-                <td colSpan="3">VAT @ 20%</td>
+                <td colSpan={itemised ? 3 : 1}>VAT @ 20%</td>
                 <td className="num">{gbp(vat)}</td>
               </tr>
               <tr className="doc-grand">
-                <td colSpan="3">Total</td>
+                <td colSpan={itemised ? 3 : 1}>Total — parts &amp; labour</td>
                 <td className="num">{gbp(gross)}</td>
               </tr>
             </tfoot>
